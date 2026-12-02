@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akshat — Software Developer</title>
+    <title>Akshat Singh — Software Developer</title>
     <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Load Inter & JetBrains Mono Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -22,88 +23,600 @@
             }
         }
     </script>
+    <script>
+        // Initialize theme immediately to prevent flash of unstyled content
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
 </head>
-<body class="min-h-[100dvh] w-full overflow-x-hidden bg-[#fafaf9] text-stone-900 dark:bg-[#0c0a09] dark:text-stone-100 font-sans antialiased flex flex-col justify-between p-5 sm:p-10 md:p-12 select-none relative">
+<body class="min-h-[100dvh] w-full overflow-x-hidden bg-[#fafaf9] text-stone-900 dark:bg-[#0c0a09] dark:text-stone-100 font-sans antialiased relative selection:bg-stone-900 selection:text-stone-50 dark:selection:bg-stone-100 dark:selection:text-stone-900 transition-colors duration-300">
 
     <!-- Interactive Chessboard & Knight Tactical Canvas -->
     <canvas id="chessCanvas" class="pointer-events-none fixed inset-0 z-0 w-full h-full"></canvas>
 
-    <!-- Top Row -->
-    <header class="relative z-10 w-full flex items-center justify-between text-xs font-mono text-stone-400 dark:text-stone-500">
-        <span class="flex items-center gap-2 font-medium text-stone-800 dark:text-stone-200 tracking-tight py-1">
-            <span class="text-base leading-none">♞</span> akxat.in
-        </span>
-        <span id="moveCoord" class="transition-opacity duration-200 py-1">e4 · e5</span>
+    <!-- Sticky Minimal Navigation -->
+    <header class="sticky top-0 z-30 w-full backdrop-blur-md bg-[#fafaf9]/80 dark:bg-[#0c0a09]/80 border-b border-stone-200/60 dark:border-stone-800/60 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto px-5 sm:px-8 h-14 sm:h-16 flex items-center justify-between text-xs font-mono">
+            <!-- Brand -->
+            <a href="#top" class="flex items-center gap-2 font-medium text-stone-800 dark:text-stone-200 tracking-tight py-1.5 hover:opacity-80 transition-opacity">
+                <span class="text-base leading-none">♞</span> akxat.in
+            </a>
+
+            <!-- Desktop & Tablet Section Links -->
+            <nav aria-label="Primary Navigation" class="hidden sm:flex items-center gap-1 text-stone-500 dark:text-stone-400">
+                <a href="#experience" class="px-3 py-1.5 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-800/60 transition-colors">01. Experience</a>
+                <a href="#work" class="px-3 py-1.5 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-800/60 transition-colors">02. Projects</a>
+                <a href="#stack" class="px-3 py-1.5 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-800/60 transition-colors">03. Stack</a>
+                <a href="#contact" class="px-3 py-1.5 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-800/60 transition-colors">04. Endgame</a>
+            </nav>
+
+            <!-- Live Tactical Coordinates & Theme Switcher -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="moveCoord" class="text-stone-400 dark:text-stone-500 py-1 min-w-[54px] text-right">e4 · e5</span>
+                <button id="themeToggle" onclick="toggleTheme()" aria-label="Toggle color theme" title="Toggle Dark/Light Theme" class="p-2 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 bg-stone-200/50 dark:bg-stone-900/80 border border-stone-300/50 dark:border-stone-800 transition-all active:scale-95">
+                    <!-- Sun Icon (shown in dark mode) -->
+                    <svg class="w-3.5 h-3.5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <!-- Moon Icon (shown in light mode) -->
+                    <svg class="w-3.5 h-3.5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
     </header>
 
-    <!-- Center Content -->
-    <main class="relative z-10 w-full max-w-lg mx-auto text-center my-auto py-8 px-2 sm:px-4">
-        <!-- Minimal Knight Emblem -->
-        <div id="knightBadge" class="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 text-xl sm:text-2xl shadow-sm ring-1 ring-black/5 dark:ring-white/10 mb-5 sm:mb-7 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-            ♞
-        </div>
+    <!-- Main Portfolio Container -->
+    <main id="top" class="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8">
 
-        <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-stone-400 dark:text-stone-500 mb-2.5 sm:mb-3">
-            Opening Move
-        </p>
+        <!-- HERO / OPENING MOVE -->
+        <section class="min-h-[calc(100dvh-4rem)] flex flex-col justify-center items-center text-center py-14 sm:py-20">
+            <!-- Minimal Knight Emblem -->
+            <div id="knightBadge" class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 text-2xl sm:text-3xl shadow-sm ring-1 ring-black/5 dark:ring-white/10 mb-6 sm:mb-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer" onclick="triggerKnightHop()">
+                ♞
+            </div>
 
-        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-stone-900 dark:text-stone-50 mb-3.5 sm:mb-4">
-            Myself, Akshat.
-        </h1>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-200/60 dark:bg-stone-900/90 border border-stone-300/60 dark:border-stone-800 text-[11px] font-mono text-stone-600 dark:text-stone-400 mb-5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>00. Opening Move · Software Developer Level 2 @ IT Kalka Solutions</span>
+            </div>
 
-        <p class="text-[15px] sm:text-[17px] text-stone-500 dark:text-stone-400 mb-7 sm:mb-9 leading-relaxed max-w-md mx-auto font-normal">
-            Solo software developer crafting clean, thoughtful code — one calculated move at a time.
-        </p>
+            <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-stone-900 dark:text-stone-50 mb-4 sm:mb-5">
+                Akshat Singh.
+            </h1>
 
-        <!-- Primary Action -->
-        <div class="flex items-center justify-center max-w-xs sm:max-w-none mx-auto mb-6 sm:mb-7">
-            <a href="https://github.com/akxat22" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-7 py-3.5 sm:py-3 text-sm font-medium text-stone-50 bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200 rounded-xl shadow-sm hover:shadow transition-all duration-150 active:scale-95">
-                GitHub ↗
-            </a>
-        </div>
+            <p class="text-base sm:text-lg text-stone-600 dark:text-stone-400 mb-8 sm:mb-10 leading-relaxed max-w-2xl mx-auto font-normal">
+                Full-stack software developer specializing in Python, Django REST Framework, React, and MySQL—building multi-tenant enterprise ERP platforms, RBAC security, and workflow automation tools.
+            </p>
 
-        <!-- Live Projects -->
-        <div class="flex flex-wrap items-center justify-center gap-2 max-w-md mx-auto mb-6 sm:mb-7">
-            <a href="https://villagesim.akxat.in/" target="_blank" rel="noopener noreferrer" title="Village simulation game demo" class="px-3.5 py-2 text-xs font-mono text-stone-700 dark:text-stone-300 bg-stone-200/50 hover:bg-stone-200/90 dark:bg-stone-900/80 dark:hover:bg-stone-800/90 border border-stone-300/50 dark:border-stone-800 rounded-lg transition-all duration-150 active:scale-95">
-                Village Sim ↗
-            </a>
-            <a href="https://resumemaker.akxat.in" target="_blank" rel="noopener noreferrer" title="Build a clean resume" class="px-3.5 py-2 text-xs font-mono text-stone-700 dark:text-stone-300 bg-stone-200/50 hover:bg-stone-200/90 dark:bg-stone-900/80 dark:hover:bg-stone-800/90 border border-stone-300/50 dark:border-stone-800 rounded-lg transition-all duration-150 active:scale-95">
-                Resume Maker ↗
-            </a>
-            <a href="https://builder.akxat.in" target="_blank" rel="noopener noreferrer" title="Architect floor map builder" class="px-3.5 py-2 text-xs font-mono text-stone-700 dark:text-stone-300 bg-stone-200/50 hover:bg-stone-200/90 dark:bg-stone-900/80 dark:hover:bg-stone-800/90 border border-stone-300/50 dark:border-stone-800 rounded-lg transition-all duration-150 active:scale-95">
-                Floor Builder ↗
-            </a>
-        </div>
+            <!-- Primary Actions -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-xs sm:max-w-none mx-auto mb-10">
+                <a href="#experience" class="w-full sm:w-auto px-7 py-3.5 text-sm font-medium text-stone-50 bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-200 rounded-xl shadow-sm hover:shadow transition-all duration-150 active:scale-95">
+                    Experience & Projects ↓
+                </a>
+                <a href="https://github.com/Akxat22" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-7 py-3.5 text-sm font-mono font-medium text-stone-700 dark:text-stone-300 bg-stone-200/60 hover:bg-stone-200 dark:bg-stone-900/80 dark:hover:bg-stone-800 border border-stone-300/60 dark:border-stone-800 rounded-xl transition-all duration-150 active:scale-95">
+                    GitHub ↗
+                </a>
+            </div>
 
-        <!-- Minimal Social & Chess Links -->
-        <nav aria-label="Social Links" class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-mono text-stone-500 dark:text-stone-400">
-            <a href="https://www.linkedin.com/in/akxat22" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-900/80 transition-colors">
-                LinkedIn ↗
-            </a>
-            <span class="text-stone-300 dark:text-stone-700 select-none">·</span>
-            <button onclick="copyEmail()" class="px-2.5 py-2 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-900/80 transition-colors">
-                Gmail
-            </button>
-            <span class="text-stone-300 dark:text-stone-700 select-none">·</span>
-            <a href="https://www.chess.com/member/InsaneBanda" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-900/80 transition-colors">
-                Chess.com ↗
-            </a>
-        </nav>
+            <!-- Quick Social & Chess Links -->
+            <nav aria-label="Social Links" class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-mono text-stone-500 dark:text-stone-400">
+                <a href="https://www.linkedin.com/in/akshat-singh-a6a626240" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-900/80 transition-colors">
+                    LinkedIn ↗
+                </a>
+                <span class="text-stone-300 dark:text-stone-700 select-none">·</span>
+                <button onclick="copyEmail()" class="px-2.5 py-2 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-900/80 transition-colors">
+                    ind.akshatsingh@gmail.com
+                </button>
+                <span class="text-stone-300 dark:text-stone-700 select-none">·</span>
+                <a href="https://www.chess.com/member/InsaneBanda" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-lg hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/50 dark:hover:bg-stone-900/80 transition-colors">
+                    Chess.com ↗
+                </a>
+            </nav>
+        </section>
+
+        <!-- SECTION 01: EXPERIENCE / CAREER PROGRESSION -->
+        <section id="experience" class="py-16 sm:py-24 border-t border-stone-200/70 dark:border-stone-800/70">
+            <div class="mb-10">
+                <p class="font-mono text-xs uppercase tracking-[0.2em] text-stone-400 dark:text-stone-500 mb-2">
+                    01. Opening to Middlegame · Experience
+                </p>
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+                    Engineering Track Record
+                </h2>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Role 1: IT Kalka Solutions -->
+                <div class="p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50">
+                                Software Developer Level 2 <span class="text-xs font-mono font-normal text-stone-500 dark:text-stone-400">(Full-Time)</span>
+                            </h3>
+                            <p class="font-mono text-xs text-stone-700 dark:text-stone-300 mt-0.5">
+                                IT Kalka Solutions
+                            </p>
+                        </div>
+                        <span class="font-mono text-xs px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 self-start sm:self-auto">
+                            April 2026 – Present
+                        </span>
+                    </div>
+                    <ul class="space-y-2 text-sm text-stone-600 dark:text-stone-400 leading-relaxed list-disc list-inside marker:text-stone-400">
+                        <li>Architected and built <a href="https://doneinseconds.com" target="_blank" rel="noopener noreferrer" class="font-medium text-stone-900 dark:text-stone-100 underline decoration-stone-400/70 hover:decoration-stone-900 dark:hover:decoration-stone-100 transition-colors">DIS (doneinseconds.com) ↗</a>, a multi-tenant ERP platform end-to-end using tenant-level data partitioning and dynamic schema modeling.</li>
+                        <li>Developed REST APIs in Django/DRF featuring granular Role-Based Access Control (RBAC), JWT authentication, payload serialization, and cached MySQL query lookups.</li>
+                        <li>Built component-driven React dashboards integrated with backend micro-operations for fast operational views across departments.</li>
+                    </ul>
+                </div>
+
+                <!-- Role 2: SATHEE @ IIT Kanpur -->
+                <div class="p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50">
+                                Software Developer <span class="text-xs font-mono font-normal text-stone-500 dark:text-stone-400">(Full-Time)</span>
+                            </h3>
+                            <p class="font-mono text-xs text-stone-700 dark:text-stone-300 mt-0.5">
+                                SATHEE @ IIT Kanpur
+                            </p>
+                        </div>
+                        <span class="font-mono text-xs px-3 py-1 rounded-full bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-400 self-start sm:self-auto">
+                            July 2025 – March 2026
+                        </span>
+                    </div>
+                    <ul class="space-y-2 text-sm text-stone-600 dark:text-stone-400 leading-relaxed list-disc list-inside marker:text-stone-400">
+                        <li>Built a Python CLI compilation engine using deterministic RegEx parsers to convert 50+ Markdown document variants into standardized slide decks, cutting manual turnaround time by <strong class="font-medium text-stone-800 dark:text-stone-200">75%</strong>.</li>
+                        <li>Engineered an internal sprint and task tracking tool with interactive Kanban boards and bi-directional sync scripts, reducing status coordination overhead by <strong class="font-medium text-stone-800 dark:text-stone-200">40%</strong>.</li>
+                        <li>Optimized relational database queries and API response latencies while collaborating across engineering teams to meet release schedules.</li>
+                    </ul>
+                </div>
+
+                <!-- Role 3: Prutor @ IIT Kanpur -->
+                <div class="p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50">
+                                Software Developer Intern
+                            </h3>
+                            <p class="font-mono text-xs text-stone-700 dark:text-stone-300 mt-0.5">
+                                Prutor @ IIT Kanpur
+                            </p>
+                        </div>
+                        <span class="font-mono text-xs px-3 py-1 rounded-full bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-400 self-start sm:self-auto">
+                            July 2024 – June 2025
+                        </span>
+                    </div>
+                    <ul class="space-y-2 text-sm text-stone-600 dark:text-stone-400 leading-relaxed list-disc list-inside marker:text-stone-400">
+                        <li>Built enterprise resource planning modules for university academic infrastructure within an agile engineering team.</li>
+                        <li>Supported sprint planning, database schema validation, API contract testing, and bug resolution across core academic workflows.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 02: SELECTED WORK / KEY PROJECTS -->
+        <section id="work" class="py-16 sm:py-24 border-t border-stone-200/70 dark:border-stone-800/70">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.2em] text-stone-400 dark:text-stone-500 mb-2">
+                        02. Tactical Execution · Key Projects
+                    </p>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+                        Production Platforms & Tools
+                    </h2>
+                </div>
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs bg-stone-200/50 dark:bg-stone-900/80 p-1 rounded-xl border border-stone-300/50 dark:border-stone-800 self-start sm:self-auto">
+                    <button onclick="filterProjects('all', this)" class="filter-btn active px-3 py-1.5 rounded-lg bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 font-medium transition-all">All</button>
+                    <button onclick="filterProjects('enterprise', this)" class="filter-btn px-3 py-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-all">Full-Stack</button>
+                    <button onclick="filterProjects('tools', this)" class="filter-btn px-3 py-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-all">Tools & Sim</button>
+                </div>
+            </div>
+
+            <!-- Projects Grid -->
+            <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                <!-- Project 1: Done In Seconds (DIS) -->
+                <article data-category="enterprise" class="project-card group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 hover:border-stone-400/80 dark:hover:border-stone-600/80 shadow-sm hover:shadow-md transition-all duration-200">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 text-lg border border-stone-200/70 dark:border-stone-700/70">
+                                ⚡
+                            </span>
+                            <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/90 text-stone-500 dark:text-stone-400">
+                                IT Kalka Solutions
+                            </span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2 group-hover:translate-x-0.5 transition-transform">
+                            Done In Seconds (DIS)
+                        </h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+                            Multi-tenant enterprise ERP platform architected end-to-end with tenant-level data partitioning, dynamic schema modeling, granular RBAC security, and component-driven React dashboards.
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-1.5 mb-5 font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Django / DRF</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">React</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">MySQL</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Multi-Tenant RBAC</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/60 dark:border-stone-800/60">
+                            <a href="https://doneinseconds.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-stone-900 dark:text-stone-100 hover:underline">
+                                Visit Platform <span>↗</span>
+                            </a>
+                            <span class="font-mono text-[11px] text-stone-400">doneinseconds.com</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 2: CollegeCallKaro.com -->
+                <article data-category="enterprise" class="project-card group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 hover:border-stone-400/80 dark:hover:border-stone-600/80 shadow-sm hover:shadow-md transition-all duration-200">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 text-lg border border-stone-200/70 dark:border-stone-700/70">
+                                🎓
+                            </span>
+                            <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/90 text-stone-500 dark:text-stone-400">
+                                IT Kalka Solutions
+                            </span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2 group-hover:translate-x-0.5 transition-transform">
+                            CollegeCallKaro.com
+                        </h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+                            Full-stack college discovery and counseling portal with indexed MySQL search schemas, paginated REST endpoints for multi-parameter institution filtering, and responsive React lead-capture workflows.
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-1.5 mb-5 font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">React</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Django / DRF</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">MySQL</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">REST APIs</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/60 dark:border-stone-800/60">
+                            <a href="https://collegecallkaro.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-stone-900 dark:text-stone-100 hover:underline">
+                                Visit Portal <span>↗</span>
+                            </a>
+                            <span class="font-mono text-[11px] text-stone-400">collegecallkaro.com</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 3: Interactive SVG Diagram & Vector Editor -->
+                <article data-category="tools" class="project-card group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 hover:border-stone-400/80 dark:hover:border-stone-600/80 shadow-sm hover:shadow-md transition-all duration-200">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 text-lg border border-stone-200/70 dark:border-stone-700/70">
+                                ✒️
+                            </span>
+                            <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/90 text-stone-500 dark:text-stone-400">
+                                SATHEE @ IIT Kanpur
+                            </span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2 group-hover:translate-x-0.5 transition-transform">
+                            Interactive SVG Diagram & Vector Editor
+                        </h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+                            Desktop vector drawing and diagramming editor enabling educators to create, layer, annotate, and export clean SVG illustrations directly into automated teaching slide pipelines.
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-1.5 mb-5 font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Python</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Tkinter</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">SVG Serialization</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/60 dark:border-stone-800/60">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-mono text-stone-500 dark:text-stone-400">
+                                Internal Engineering Tool
+                            </span>
+                            <span class="font-mono text-[11px] text-stone-400">Proprietary</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 4: Village Sim -->
+                <article data-category="tools" class="project-card group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 hover:border-stone-400/80 dark:hover:border-stone-600/80 shadow-sm hover:shadow-md transition-all duration-200">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 text-lg border border-stone-200/70 dark:border-stone-700/70">
+                                🏘️
+                            </span>
+                            <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/90 text-stone-500 dark:text-stone-400">
+                                Simulation · Canvas
+                            </span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2 group-hover:translate-x-0.5 transition-transform">
+                            Village Sim
+                        </h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+                            Interactive autonomous village simulation engine featuring resource cycles, citizen AI pathfinding, and dynamic settlement growth rendered smoothly in real time.
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-1.5 mb-5 font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">JavaScript (ES6+)</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">HTML5 Canvas</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Autonomous AI</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/60 dark:border-stone-800/60">
+                            <a href="https://villagesim.akxat.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-stone-900 dark:text-stone-100 hover:underline">
+                                Launch Live Demo <span>↗</span>
+                            </a>
+                            <span class="font-mono text-[11px] text-stone-400">villagesim.akxat.in</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 5: Floor Builder -->
+                <article data-category="tools" class="project-card group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 hover:border-stone-400/80 dark:hover:border-stone-600/80 shadow-sm hover:shadow-md transition-all duration-200">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 text-lg border border-stone-200/70 dark:border-stone-700/70">
+                                📐
+                            </span>
+                            <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/90 text-stone-500 dark:text-stone-400">
+                                CAD Utility · 2D Grid
+                            </span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2 group-hover:translate-x-0.5 transition-transform">
+                            Floor Builder
+                        </h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+                            Precision 2D architectural floor map drafting tool with snap-to-grid geometry, room dimension measurements, and structured layout planning.
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-1.5 mb-5 font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">JavaScript (ES6+)</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">2D Geometry</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Interactive Grid</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/60 dark:border-stone-800/60">
+                            <a href="https://builder.akxat.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-stone-900 dark:text-stone-100 hover:underline">
+                                Open Floor Builder <span>↗</span>
+                            </a>
+                            <span class="font-mono text-[11px] text-stone-400">builder.akxat.in</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 6: Resume Maker -->
+                <article data-category="tools enterprise" class="project-card group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80 hover:border-stone-400/80 dark:hover:border-stone-600/80 shadow-sm hover:shadow-md transition-all duration-200">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 text-lg border border-stone-200/70 dark:border-stone-700/70">
+                                📄
+                            </span>
+                            <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/90 text-stone-500 dark:text-stone-400">
+                                Productivity · Web App
+                            </span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-semibold text-stone-900 dark:text-stone-50 mb-2 group-hover:translate-x-0.5 transition-transform">
+                            Resume Maker
+                        </h3>
+                        <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-6">
+                            Zero-bloat, ATS-friendly resume builder engineered for clean print typography, instant section customization, and single-click PDF export.
+                        </p>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-1.5 mb-5 font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Print Typography</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">Client-Side State</span>
+                            <span class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800/70">PDF Export</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-200/60 dark:border-stone-800/60">
+                            <a href="https://resumemaker.akxat.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-stone-900 dark:text-stone-100 hover:underline">
+                                Launch Resume Maker <span>↗</span>
+                            </a>
+                            <span class="font-mono text-[11px] text-stone-400">resumemaker.akxat.in</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION 03: CORE STACK / PIECE COORDINATION -->
+        <section id="stack" class="py-16 sm:py-24 border-t border-stone-200/70 dark:border-stone-800/70">
+            <div class="mb-10">
+                <p class="font-mono text-xs uppercase tracking-[0.2em] text-stone-400 dark:text-stone-500 mb-2">
+                    03. Piece Coordination · Core Stack
+                </p>
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+                    Languages, Frameworks & Architecture
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Languages -->
+                <div class="p-6 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="font-mono text-base text-stone-800 dark:text-stone-200">♔</span>
+                        <h3 class="font-mono text-xs uppercase tracking-wider font-semibold text-stone-800 dark:text-stone-200">
+                            Languages
+                        </h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-stone-600 dark:text-stone-400 font-mono">
+                        <li>Python</li>
+                        <li>JavaScript (ES6+)</li>
+                        <li>SQL & C</li>
+                        <li>HTML5 & CSS3</li>
+                    </ul>
+                </div>
+
+                <!-- Frameworks -->
+                <div class="p-6 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="font-mono text-base text-stone-800 dark:text-stone-200">♕</span>
+                        <h3 class="font-mono text-xs uppercase tracking-wider font-semibold text-stone-800 dark:text-stone-200">
+                            Frameworks
+                        </h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-stone-600 dark:text-stone-400 font-mono">
+                        <li>Django</li>
+                        <li>Django REST (DRF)</li>
+                        <li>React</li>
+                        <li>Flask & Tkinter</li>
+                    </ul>
+                </div>
+
+                <!-- Databases & Tools -->
+                <div class="p-6 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="font-mono text-base text-stone-800 dark:text-stone-200">♖</span>
+                        <h3 class="font-mono text-xs uppercase tracking-wider font-semibold text-stone-800 dark:text-stone-200">
+                            Databases & Tools
+                        </h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-stone-600 dark:text-stone-400 font-mono">
+                        <li>MySQL & MongoDB</li>
+                        <li>Git & GitHub</li>
+                        <li>Postman & VS Code</li>
+                        <li>RegEx & Markdown</li>
+                    </ul>
+                </div>
+
+                <!-- Architecture -->
+                <div class="p-6 rounded-2xl bg-white/75 dark:bg-stone-900/65 backdrop-blur-sm border border-stone-200/80 dark:border-stone-800/80">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="font-mono text-base text-stone-800 dark:text-stone-200">♘</span>
+                        <h3 class="font-mono text-xs uppercase tracking-wider font-semibold text-stone-800 dark:text-stone-200">
+                            Architecture
+                        </h3>
+                    </div>
+                    <ul class="space-y-2 text-sm text-stone-600 dark:text-stone-400 font-mono">
+                        <li>RESTful API Design</li>
+                        <li>Multi-Tenant ERP</li>
+                        <li>RBAC & JWT Security</li>
+                        <li>CI/CD & Agile/Scrum</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 04: ENDGAME / CONTACT -->
+        <section id="contact" class="py-16 sm:py-24 border-t border-stone-200/70 dark:border-stone-800/70">
+            <div class="p-8 sm:p-12 rounded-3xl bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 text-center shadow-sm relative overflow-hidden">
+                <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-stone-400 dark:text-stone-500 mb-3">
+                    04. Endgame · Ghaziabad, Uttar Pradesh
+                </p>
+                <h2 class="text-2xl sm:text-4xl font-bold tracking-tight mb-4">
+                    Let's build something resilient.
+                </h2>
+                <p class="text-sm sm:text-base text-stone-300 dark:text-stone-600 max-w-md mx-auto mb-8 leading-relaxed">
+                    Open to discussing multi-tenant architectures, full-stack engineering roles, or a game of rapid chess.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto">
+                    <button onclick="copyEmail()" class="w-full sm:w-auto px-6 py-3.5 text-xs sm:text-sm font-mono font-medium bg-stone-50 text-stone-900 hover:bg-stone-200 dark:bg-stone-900 dark:text-stone-50 dark:hover:bg-stone-800 rounded-xl transition-all active:scale-95">
+                        Copy ind.akshatsingh@gmail.com
+                    </button>
+                    <a href="https://www.linkedin.com/in/akshat-singh-a6a626240" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 text-xs sm:text-sm font-mono font-medium border border-stone-700 dark:border-stone-300 hover:bg-stone-800 dark:hover:bg-stone-200 rounded-xl transition-all active:scale-95">
+                        LinkedIn ↗
+                    </a>
+                </div>
+            </div>
+        </section>
+
     </main>
 
-    <!-- Bottom Row -->
-    <footer class="relative z-10 w-full flex items-center justify-between text-[11px] sm:text-xs font-mono text-stone-400 dark:text-stone-500">
-        <span>&copy; 2026 akxat.in</span>
-        <a href="https://github.com/akxat22" target="_blank" rel="noopener noreferrer" class="py-1 hover:text-stone-700 dark:hover:text-stone-300 transition-colors">@akxat22</a>
+    <!-- Footer -->
+    <footer class="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 border-t border-stone-200/60 dark:border-stone-800/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-stone-400 dark:text-stone-500">
+        <span>&copy; 2026 Akshat Singh · Ghaziabad, UP</span>
+        <div class="flex items-center gap-4">
+            <a href="https://github.com/Akxat22" target="_blank" rel="noopener noreferrer" class="hover:text-stone-800 dark:hover:text-stone-200 transition-colors">GitHub</a>
+            <a href="https://www.linkedin.com/in/akshat-singh-a6a626240" target="_blank" rel="noopener noreferrer" class="hover:text-stone-800 dark:hover:text-stone-200 transition-colors">LinkedIn</a>
+            <a href="https://www.chess.com/member/InsaneBanda" target="_blank" rel="noopener noreferrer" class="hover:text-stone-800 dark:hover:text-stone-200 transition-colors">Chess.com</a>
+        </div>
     </footer>
 
     <!-- Minimal Toast Notification -->
-    <div id="toast" class="fixed bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 max-w-[90vw] truncate bg-stone-900 dark:bg-stone-100 text-stone-50 dark:text-stone-900 text-xs font-mono px-4 py-2.5 rounded-xl shadow-md opacity-0 translate-y-1 transition-all duration-200 pointer-events-none">
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[90vw] truncate bg-stone-900 dark:bg-stone-100 text-stone-50 dark:text-stone-900 text-xs font-mono px-4 py-2.5 rounded-xl shadow-lg opacity-0 translate-y-2 transition-all duration-200 pointer-events-none">
         1. e4 — Let's build something great.
     </div>
 
     <script>
-        let timer;
+        /* =========================================================
+           1. THEME MANAGEMENT & TOAST FEEDBACK
+           ========================================================= */
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2400);
+        }
+
+        function isDarkMode() {
+            return document.documentElement.classList.contains('dark');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const willBeDark = !html.classList.contains('dark');
+            html.classList.toggle('dark', willBeDark);
+            localStorage.setItem('theme', willBeDark ? 'dark' : 'light');
+            showToast(willBeDark ? 'Theme: Dark Squares' : 'Theme: Light Squares');
+        }
+
+        function copyEmail() {
+            const email = "ind.akshatsingh@gmail.com";
+            const tempInput = document.createElement("input");
+            tempInput.value = email;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast("Copied ind.akshatsingh@gmail.com");
+        }
+
+        function triggerKnightHop() {
+            const badge = document.getElementById('knightBadge');
+            badge.classList.add('scale-110', '-rotate-6');
+            setTimeout(() => badge.classList.remove('scale-110', '-rotate-6'), 220);
+            triggerShockwave(window.innerWidth * 0.5, window.innerHeight * 0.35);
+            showToast("1. Nf3 — Knight developed!");
+        }
+
+        /* =========================================================
+           2. PROJECT FILTERING
+           ========================================================= */
+        function filterProjects(category, btn) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(b => {
+                b.classList.remove('bg-stone-900', 'text-stone-50', 'dark:bg-stone-100', 'dark:text-stone-900', 'font-medium');
+                b.classList.add('text-stone-600', 'dark:text-stone-400');
+            });
+            btn.classList.add('bg-stone-900', 'text-stone-50', 'dark:bg-stone-100', 'dark:text-stone-900', 'font-medium');
+            btn.classList.remove('text-stone-600', 'dark:text-stone-400');
+
+            const cards = document.querySelectorAll('.project-card');
+            cards.forEach(card => {
+                const cats = card.getAttribute('data-category') || '';
+                if (category === 'all' || cats.includes(category)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        /* =========================================================
+           3. INTERACTIVE CHESSBOARD & KNIGHT TACTICAL CANVAS
+           ========================================================= */
         const canvas = document.getElementById('chessCanvas');
         const ctx = canvas.getContext('2d');
         const moveCoord = document.getElementById('moveCoord');
@@ -113,13 +626,12 @@
         let height = window.innerHeight;
         let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        // Crisp, fine square tile size
         const TILE_SIZE = 48;
         let pointer = { x: width * 0.5, y: height * 0.45, active: false };
         let smoothPointer = { x: width * 0.5, y: height * 0.45 };
         let activeCell = null;
-        let litTiles = new Map(); // "col,row" -> intensity (0..1)
-        let waves = []; // Expanding tactical shockwaves
+        let litTiles = new Map();
+        let waves = [];
 
         function resizeCanvas() {
             width = window.innerWidth;
@@ -132,10 +644,6 @@
 
         window.addEventListener('resize', resizeCanvas, { passive: true });
         resizeCanvas();
-
-        function isDarkMode() {
-            return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        }
 
         function getGridMetrics() {
             const cols = Math.ceil(width / TILE_SIZE) + 2;
@@ -213,11 +721,9 @@
             const dark = isDarkMode();
             const { cols, rows, offsetX, offsetY } = getGridMetrics();
 
-            // Smoothly follow cursor
             smoothPointer.x += (pointer.x - smoothPointer.x) * 0.14;
             smoothPointer.y += (pointer.y - smoothPointer.y) * 0.14;
 
-            // Advance click shockwaves
             for (let i = waves.length - 1; i >= 0; i--) {
                 waves[i].radius += 0.42;
                 waves[i].alpha *= 0.96;
@@ -226,7 +732,6 @@
                 }
             }
 
-            // Decay hovered trail tiles
             for (const [key, val] of litTiles.entries()) {
                 const next = val * 0.94;
                 if (next < 0.015) litTiles.delete(key);
@@ -247,7 +752,6 @@
                     const proximity = pointer.active ? Math.max(0, 1 - dist / spotlightRadius) : 0;
                     const trailBoost = litTiles.get(`${c},${r}`) || 0;
 
-                    // Wave ripple boost (Chebyshev / Queen-move ring)
                     let waveBoost = 0;
                     for (const w of waves) {
                         const dGrid = Math.max(Math.abs(c - w.col), Math.abs(r - w.row));
@@ -257,12 +761,10 @@
                         }
                     }
 
-                    // Base subtle chessboard pattern
-                    let fillAlpha = isDarkSquare ? 0.026 : 0.0;
-                    // Smooth spotlight & trail illumination
-                    fillAlpha += proximity * proximity * (isDarkSquare ? 0.065 : 0.035);
-                    fillAlpha += trailBoost * 0.06;
-                    fillAlpha += waveBoost * 0.09;
+                    let fillAlpha = isDarkSquare ? 0.024 : 0.0;
+                    fillAlpha += proximity * proximity * (isDarkSquare ? 0.06 : 0.032);
+                    fillAlpha += trailBoost * 0.055;
+                    fillAlpha += waveBoost * 0.085;
 
                     if (fillAlpha > 0.002) {
                         ctx.fillStyle = dark
@@ -271,8 +773,7 @@
                         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
                     }
 
-                    // Crisp hairline grid borders that fade in softly near cursor or wave
-                    const borderAlpha = proximity * proximity * 0.14 + trailBoost * 0.16 + waveBoost * 0.22;
+                    const borderAlpha = proximity * proximity * 0.13 + trailBoost * 0.15 + waveBoost * 0.2;
                     if (borderAlpha > 0.01) {
                         ctx.strokeStyle = dark
                             ? `rgba(245, 245, 244, ${borderAlpha})`
@@ -283,11 +784,10 @@
                 }
             }
 
-            // Crisp highlight frame on the exact hovered square
             if (activeCell && pointer.active) {
                 const hx = offsetX + activeCell.col * TILE_SIZE;
                 const hy = offsetY + activeCell.row * TILE_SIZE;
-                ctx.strokeStyle = dark ? 'rgba(245, 245, 244, 0.28)' : 'rgba(28, 25, 23, 0.24)';
+                ctx.strokeStyle = dark ? 'rgba(245, 245, 244, 0.26)' : 'rgba(28, 25, 23, 0.22)';
                 ctx.lineWidth = 1.25;
                 ctx.strokeRect(hx + 1, hy + 1, TILE_SIZE - 2, TILE_SIZE - 2);
             }
@@ -295,28 +795,9 @@
             requestAnimationFrame(render);
         }
 
-        render();
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.remove('opacity-0', 'translate-y-1');
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-1');
-            }, 2400);
-        }
-
-        function copyEmail() {
-            const email = "akxat22@gmail.com";
-            const tempInput = document.createElement("input");
-            tempInput.value = email;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempInput);
-            showToast("Copied akxat22@gmail.com");
-        }
+        window.onload = function () {
+            render();
+        };
     </script>
 </body>
 </html>
